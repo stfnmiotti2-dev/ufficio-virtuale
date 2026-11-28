@@ -40,7 +40,7 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/lib/BufferGeometryUtils.js": ("lib/BufferGeometryUtils.js", "text/javascript; charset=utf-8"),
           "/lib/modelli/omino.glb": ("lib/modelli/omino.glb", "model/gltf-binary"),
           "/plus3d.js": ("plus3d.js", "text/javascript; charset=utf-8")}
-VERSIONE = "task 9.69 (GDR: frecce avanti/indietro e laterali che ruotano, il mouse gira solo la testa di circa 80 gradi; pulsante AGGIORNA nascosto: zero token; chiamate degli agenti solo a inizio, attesa, fine e chiusura; motivo esatto se il pulsante AGGIORNA viene rifiutato; il pulsante AGGIORNA chiede il codice e lo salva da solo; interruttore 📋 dei resoconti dell ispettrice: spento = zero token; ispettrice sui tacchi a spillo con camminata da passerella; modalita GDR)"
+VERSIONE = "task 9.70 (pulsante 🧪 Prova 3D++ nuova: scena a parte con la squadra in persone Microsoft Rocketbox, ufficio stile C; GDR: frecce avanti/indietro e laterali che ruotano, il mouse gira solo la testa di circa 80 gradi; pulsante AGGIORNA nascosto: zero token; chiamate degli agenti solo a inizio, attesa, fine e chiusura; motivo esatto se il pulsante AGGIORNA viene rifiutato; il pulsante AGGIORNA chiede il codice e lo salva da solo; interruttore 📋 dei resoconti dell ispettrice: spento = zero token; ispettrice sui tacchi a spillo con camminata da passerella; modalita GDR)"
 FERMI_ORE = 48          # thread e sessioni fermi da piu' di cosi' spariscono dalla pagina
 VECCHIO_S = 3 * 3600    # (23/11: i thread avvisano solo a inizio e fine richiesta) un thread del cloud "al lavoro" senza notizie da piu' di cosi' diventa "dato vecchio?"
 ATTESA_LUNGA_S = 2 * 3600   # chi aspetta Stefano da piu' di cosi' (o dati cloud piu' vecchi di cosi'): ⏳
@@ -970,6 +970,18 @@ class Handler(BaseHTTPRequestHandler):
             f = (base / path[len("/lib/umani/"):]).resolve()
             if base in f.parents and f.is_file():
                 tipi = {".json": "application/json", ".webp": "image/webp", ".gz": "application/octet-stream", ".gltf": "model/gltf+json", ".bin": "application/octet-stream"}
+                return self._send(200, f.read_bytes(), tipi.get(f.suffix, "application/octet-stream"))
+            return self._send(404, b"", "text/plain")
+        if path == "/prova3dpp":
+            self.send_response(301); self.send_header("Location", "/prova3dpp/"); self.send_header("Content-Length", "0"); self.end_headers()
+            return
+        if path.startswith("/prova3dpp/"):          # scena di prova 3D++ con persone Microsoft Rocketbox (MIT)
+            base = (HERE / "prova3dpp").resolve()
+            rel = path[len("/prova3dpp/"):] or "index.html"
+            f = (base / rel).resolve()
+            if base in f.parents and f.is_file():
+                tipi = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json",
+                        ".jpg": "image/jpeg", ".png": "image/png", ".fbx": "application/octet-stream"}
                 return self._send(200, f.read_bytes(), tipi.get(f.suffix, "application/octet-stream"))
             return self._send(404, b"", "text/plain")
         if path == "/api/sessions":

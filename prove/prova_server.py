@@ -34,6 +34,8 @@ def main():
             ("sessioni in JSON", isinstance(json.loads(chiama("/api/sessions")[1] or b"null"), list)),
             ("versione", b"task" in chiama("/api/versione")[1]),
             ("blocca altri siti", chiama("/api/riavvia", "POST", {"Origin": "http://esempio.com"})[0] == 403),
+            ("prova 3D++ nuova", chiama("/prova3dpp/")[0] == 200 and chiama("/prova3dpp/scena.js")[0] == 200),
+            ("prova 3D++ non esce dalla cartella", chiama("/prova3dpp/%2e%2e/server.py")[0] == 404),
             ("blocca Host estraneo", chiama("/api/versione", "GET", {"Host": "esempio.com"})[0] == 403),
         ]
         errori = [n for n, ok in controlli if not ok]
